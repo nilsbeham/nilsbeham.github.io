@@ -60,10 +60,65 @@
   </ul>
 </div>
 
+<style>
+  /* Thesis cover and reader. Kept in this page so that no other page changes. */
+  /* the last row takes the height the cover needs beyond the text beside it */
+  .page-head { grid-template-rows: repeat(3, auto) 1fr; }
+  .thesis-cover { grid-column: 1 / 5; grid-row: 2 / span 3; place-self: start; width: min(100%, 15rem); margin-top: 40px; }
+  .thesis-cover img { width: 100%; height: auto; transition: transform 600ms var(--ease-out); }
+  .thesis-cover img, .reader-pages img { background: #fff; box-shadow: 0 1px 2px rgb(18 22 29 / 0.08), 0 10px 32px rgb(18 22 29 / 0.1); }
+  .thesis-get { grid-column: 5 / 12; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin: 32px 0 0; }
+
+  .reader {
+    position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--bg); color: inherit;
+  }
+  /* browsers without dialogs do not hide a closed one; there the links open the PDF */
+  .reader:not([open]) { display: none; }
+  /* with the pointer on the controls the wheel would scroll the page behind */
+  html:has(.reader[open]) { overflow: hidden; }
+  /* the browser's grey tint would pop off when the reader has faded out */
+  .reader::backdrop { background: none; }
+  .reader-pages {
+    /* hidden sideways: the trimmed phone pages are wider than the screen */
+    height: 100%; overflow: hidden auto; overscroll-behavior: contain;
+    display: grid; justify-items: center; align-content: start; gap: 24px; padding: 32px var(--m) 64px;
+  }
+  .reader-pages:focus-visible { outline-offset: -3px; }
+  /* transparent text: a page that has not loaded yet shows a blank sheet, not its alt text */
+  .reader-pages img { width: min(100%, 51.25rem); height: auto; aspect-ratio: 1640 / 2320; color: transparent; }
+  /* above page two, which it passes on its way to and from the cover */
+  .reader-pages img:first-child { position: relative; z-index: 1; transform-origin: 0 0; }
+  /* the controls sit in the corners beside the pages; the strip between them lets the wheel through */
+  .reader-bar {
+    position: absolute; inset: 0 0 auto; z-index: 1; pointer-events: none;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px var(--m) 24px; font-size: var(--step-small); font-weight: 500;
+  }
+  .reader-bar > * { pointer-events: auto; }
+  .reader-bar a, .reader-bar button { display: inline-flex; align-items: center; min-height: 44px; }
+  .reader-bar button { padding: 0; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; }
+
+  @media (max-width: 1200px) {
+    .reader-bar { background: linear-gradient(var(--bg) 60%, transparent); }
+    .reader-pages { padding-top: 72px; }
+  }
+  @media (max-width: 860px) {
+    .page-head { grid-template-rows: none; }
+    .thesis-cover, .thesis-get { grid-column: 1 / -1; grid-row: auto; }
+    .thesis-cover { width: 11rem; margin-top: 28px; }
+    .reader-pages { padding-inline: 0; gap: 10px; }
+    .reader-pages img { width: 100%; box-shadow: none; }
+    /* phones trim the empty page margins, which makes the text a fifth larger (no page has ink there) */
+    .reader-pages img + img { width: 119%; max-width: none; margin: -13.4% 0 -20.2%; clip-path: inset(8% 8% 12%); }
+  }
+</style>
 <main>
   <header class="page-head grid">
     <h1>Fine-tuning and fusion</h1>
     <p class="sub" data-in>Towards accurate protein–peptide binding-affinity prediction. My B.Sc. Physics thesis at the Chair of Theoretical Biophysics, Technical University of Munich, supervised by Prof.&nbsp;Dr. Martin Zacharias and advised by M.Sc. Niklas Halbwedl.</p>
+    <a class="thesis-cover" href="../assets/thesis/beham-2026-fine-tuning-and-fusion.pdf" tabindex="-1" aria-hidden="true" data-in data-tilt><img src="../assets/thesis/p01.webp" alt="" width="1640" height="2320"></a>
+    <p class="thesis-get" data-in><a class="btn" href="../assets/thesis/beham-2026-fine-tuning-and-fusion.pdf">Read the thesis</a><a class="link" href="../assets/thesis/beham-2026-fine-tuning-and-fusion.pdf" download>Download PDF (3.8&nbsp;MB)</a></p>
     <p class="back" data-in><a class="link" href="../research.html">All research &amp; projects</a></p>
   </header>
   <section class="sec field">
@@ -85,7 +140,7 @@
       <p class="lead" data-in>Cyclic peptides are large enough to engage protein surfaces that small molecules cannot reach, yet can stay cell-permeable. That makes them attractive drugs, and hard to model.</p>
       <p data-in>Boltz-2 predicts the structure of biomolecular complexes and, through a separate head, their binding affinity. That affinity head was trained only on protein–small-molecule data, so peptides sit outside its training distribution. It also accepts the binder only as a SMILES string, a text notation for small molecules.</p>
       <h2 data-in>Structure first</h2>
-      <p data-in>Encoding the peptide as SMILES hurt structure prediction badly. The median centroid distance to the crystal pose was 3.56&nbsp;Å, against 0.74&nbsp;Å when the peptide was encoded as a chain of residues. To keep the better structure and still use the SMILES-only affinity head, I built Boltzina, a fork of Boltz-2 that skips the structure module and injects externally computed coordinates. It runs 7.3 to 11.8 times faster.</p>
+      <p data-in>Encoding the peptide as SMILES hurt structure prediction badly. The median centroid distance to the crystal pose was 3.56&nbsp;Å, against 0.74&nbsp;Å when the peptide was encoded as a chain of residues. To keep the better structure and still use the SMILES-only affinity head, I adapted Boltzina, a Boltz-2 fork from the Ohue Laboratory that skips the structure module, to inject coordinates from a separate prediction. Its authors report a 7.3-fold speedup over full Boltz-2.</p>
     </div>
     <div class="fig-pair">
       <figure class="fig wide" data-in="wipe">
@@ -177,7 +232,153 @@
       <p data-in>Fine-tuning and combining existing models could be a cheaper route than training one large purpose-built model from scratch.</p>
     </div>
   </section>
+
+  <dialog class="reader" aria-label="Thesis preview as page images. The PDF has the full text.">
+    <div class="reader-bar">
+      <a class="link" href="../assets/thesis/beham-2026-fine-tuning-and-fusion.pdf" download>Download PDF</a>
+      <form method="dialog"><button>Close</button></form>
+    </div>
+    <div class="reader-pages" tabindex="0">
+      <img src="../assets/thesis/p01.webp" alt="Page 1" width="1640" height="2320">
+      <img data-src="../assets/thesis/p02.webp" alt="Page 2" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p03.webp" alt="Page 3" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p04.webp" alt="Page 4" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p05.webp" alt="Page 5" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p06.webp" alt="Page 6" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p07.webp" alt="Page 7" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p08.webp" alt="Page 8" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p09.webp" alt="Page 9" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p10.webp" alt="Page 10" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p11.webp" alt="Page 11" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p12.webp" alt="Page 12" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p13.webp" alt="Page 13" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p14.webp" alt="Page 14" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p15.webp" alt="Page 15" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p16.webp" alt="Page 16" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p17.webp" alt="Page 17" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p18.webp" alt="Page 18" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p19.webp" alt="Page 19" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p20.webp" alt="Page 20" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p21.webp" alt="Page 21" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p22.webp" alt="Page 22" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p23.webp" alt="Page 23" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p24.webp" alt="Page 24" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p25.webp" alt="Page 25" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p26.webp" alt="Page 26" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p27.webp" alt="Page 27" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p28.webp" alt="Page 28" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p29.webp" alt="Page 29" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p30.webp" alt="Page 30" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p31.webp" alt="Page 31" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p32.webp" alt="Page 32" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p33.webp" alt="Page 33" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p34.webp" alt="Page 34" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p35.webp" alt="Page 35" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p36.webp" alt="Page 36" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p37.webp" alt="Page 37" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p38.webp" alt="Page 38" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p39.webp" alt="Page 39" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p40.webp" alt="Page 40" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p41.webp" alt="Page 41" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p42.webp" alt="Page 42" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p43.webp" alt="Page 43" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p44.webp" alt="Page 44" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p45.webp" alt="Page 45" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p46.webp" alt="Page 46" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p47.webp" alt="Page 47" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p48.webp" alt="Page 48" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p49.webp" alt="Page 49" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p50.webp" alt="Page 50" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p51.webp" alt="Page 51" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p52.webp" alt="Page 52" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p53.webp" alt="Page 53" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p54.webp" alt="Page 54" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p55.webp" alt="Page 55" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p56.webp" alt="Page 56" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p57.webp" alt="Page 57" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p58.webp" alt="Page 58" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p59.webp" alt="Page 59" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p60.webp" alt="Page 60" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p61.webp" alt="Page 61" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p62.webp" alt="Page 62" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p63.webp" alt="Page 63" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p64.webp" alt="Page 64" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p65.webp" alt="Page 65" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p66.webp" alt="Page 66" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p67.webp" alt="Page 67" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p68.webp" alt="Page 68" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p69.webp" alt="Page 69" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p70.webp" alt="Page 70" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p71.webp" alt="Page 71" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p72.webp" alt="Page 72" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p73.webp" alt="Page 73" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p74.webp" alt="Page 74" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p75.webp" alt="Page 75" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p76.webp" alt="Page 76" width="1640" height="2320" decoding="async">
+      <img data-src="../assets/thesis/p77.webp" alt="Page 77" width="1640" height="2320" decoding="async">
+    </div>
+  </dialog>
 </main>
+<script>
+  // The cover grows into page one of the reader and shrinks back on close.
+  // Without this script the links open the PDF itself.
+  (() => {
+    const reader = document.querySelector(".reader");
+    const pages = reader.querySelector(".reader-pages");
+    const [page, next] = pages.children;
+    const cover = document.querySelector(".thesis-cover");
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+    // pages load three screens ahead, so scrolling does not run into blank sheets
+    const near = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
+      if (!isIntersecting) return;
+      near.unobserve(target);
+      target.src = target.dataset.src;
+    }), { root: pages, rootMargin: "300% 0px" });
+    pages.querySelectorAll("[data-src]").forEach((img) => near.observe(img));
+
+    // the transform that lays page one exactly over the cover (offset* ignores a running animation)
+    const onCover = () => {
+      const { x, y, width } = cover.getBoundingClientRect();
+      return `translate(${x - page.offsetLeft}px, ${y - page.offsetTop}px) scale(${width / page.offsetWidth})`;
+    };
+
+    document.querySelectorAll(".thesis-cover, .thesis-get .btn").forEach((link) => link.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      // first showModal, then preventDefault: a browser without dialogs throws here and follows the link
+      reader.showModal();
+      e.preventDefault();
+      pages.focus();
+      if (still.matches) return;
+      // the page text is gone before the sheet has travelled far
+      reader.animate({ opacity: [0, 1] }, { duration: 160, easing: "ease-out" });
+      if (pages.scrollTop > 0) return;
+      page.animate({ transform: [onCover(), "none"] }, { duration: 560, easing: "cubic-bezier(0.32, 0.72, 0, 1)" });
+      next.animate({ opacity: [0, 1] }, { duration: 560, easing: "ease-in" });
+    }));
+
+    // Close button and Escape: the reader closes only after its animation, because Firefox cannot animate a closed dialog
+    let fade, timer;
+    const leave = (e) => {
+      if (still.matches) return;
+      e.preventDefault();
+      if (fade) return;
+      // page one travels most of the way first, so thesis and page text do not show through each other
+      const delay = pages.scrollTop > 0 ? 0 : 220;
+      if (delay) {
+        // starts from the current values, as the opening may still be running, and outlasts the fade, which hides the jump back to full size
+        page.animate({ transform: [getComputedStyle(page).transform, onCover()] }, { duration: 440, easing: "cubic-bezier(0.65, 0, 0.35, 1)" });
+        next.animate({ opacity: [getComputedStyle(next).opacity, 0] }, { duration: 440, easing: "ease-out" });
+      }
+      fade = reader.animate({ opacity: [getComputedStyle(reader).opacity, 0] }, { duration: 200, delay, easing: "ease-in-out", fill: "both" });
+      // a timer, not onfinish: that event waits while the tab is hidden and would leave an invisible reader over the page
+      timer = setTimeout(() => reader.close(), delay + 250);
+    };
+    reader.addEventListener("cancel", leave);
+    reader.querySelector("form").addEventListener("submit", leave);
+    reader.addEventListener("close", () => { clearTimeout(timer); fade?.cancel(); fade = null; });
+  })();
+</script>
 
 <footer class="close grid" id="contact">
   <h2 data-in>Write to me</h2>
